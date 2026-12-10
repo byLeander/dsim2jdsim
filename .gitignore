@@ -1,0 +1,4 @@
+*.jar
+*.dsim
+*.jdsim
+.DS_Store
