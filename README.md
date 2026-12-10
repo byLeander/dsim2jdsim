@@ -9,23 +9,24 @@ Wandelt Schaltungen aus dem Windows-Programm DigitalSimulator (`.dsim`) in Schal
 2. `jds-2.5.2.jar` aus den [Releases von JDigitalSimulator](https://github.com/kristian/JDigitalSimulator/releases)
    in diesen Ordner legen.
 
-## Linux: ein Befehl
+## Linux
 
-Installiert Java und Git, holt den Converter und die JDS-Datei und startet die Dateiauswahl.
+Nur `dsim2jdsim.sh` herunterladen und starten. Das Skript holt sich den Converter und die JDS-Datei selbst;
+Git ist nicht nötig und das System wird nicht aktualisiert. Nur wenn kein JDK da ist, installiert es eines.
 
 Ubuntu:
 
 ```bash
-sudo apt update && sudo apt install -y default-jdk git curl && git clone https://github.com/byLeander/dsim2jdsim.git && cd dsim2jdsim && curl -LO https://github.com/kristian/JDigitalSimulator/releases/download/2.5.2/jds-2.5.2.jar && ./dsim2jdsim.command
+wget https://raw.githubusercontent.com/byLeander/dsim2jdsim/main/dsim2jdsim.sh && sh dsim2jdsim.sh
 ```
 
-Arch Linux (`-Syu` aktualisiert dabei auch das System):
+Arch Linux:
 
 ```bash
-sudo pacman -Syu --needed jdk-openjdk git curl && git clone https://github.com/byLeander/dsim2jdsim.git && cd dsim2jdsim && curl -LO https://github.com/kristian/JDigitalSimulator/releases/download/2.5.2/jds-2.5.2.jar && ./dsim2jdsim.command
+curl -O https://raw.githubusercontent.com/byLeander/dsim2jdsim/main/dsim2jdsim.sh && sh dsim2jdsim.sh
 ```
 
-Später reicht `./dsim2jdsim.command` im Ordner `dsim2jdsim`.
+Später reicht `sh dsim2jdsim.sh`, auch mit Dateien dahinter.
 
 ## Benutzen
 
