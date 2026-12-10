@@ -1,6 +1,7 @@
 import java.awt.Dimension;
 import java.awt.FileDialog;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -52,7 +53,7 @@ public class Convert {
 
     static class Label {
         String text;
-        int x, y;
+        int left, top, right, bottom; // the box the text fills in the original
     }
 
     static class Circuit {
@@ -146,8 +147,10 @@ public class Convert {
             if (!isRect(at) || at + 23 + length > data.length || u16(at + 21 + length) != 400) continue;
             Label label = new Label();
             label.text = new String(data, at + 21, length, StandardCharsets.ISO_8859_1);
-            label.x = i32(at);
-            label.y = i32(at + 4);
+            label.left = i32(at);
+            label.top = i32(at + 4);
+            label.right = i32(at + 8);
+            label.bottom = i32(at + 12);
             c.labels.add(label);
         }
         return c;
@@ -217,10 +220,33 @@ public class Convert {
         for (int i = 0; i < pins.size(); i++) pins.get(i).contacts.add(contacts.get(i));
     }
 
-    private void text(String content, int x, int y) throws Exception {
+    private Text text(String content, int x, int y) throws Exception {
         Text text = new Text();
         configure(text, String.class, content);
-        place(text, x, y);
+        return place(text, x, y);
+    }
+
+    /** the original letters are far larger: put the smaller text mid-height in their box, next to the nearest part */
+    private void label(Label l) throws Exception {
+        Node near = circuit.nodes.stream().min(Comparator.comparingDouble(n -> Math.hypot(
+                Math.max(0, Math.max(n.left - l.right, l.left - n.right)),
+                Math.max(0, Math.max(n.bottom - l.top, l.bottom - n.top))))).orElse(null);
+        Text text = text(l.text, 0, 0);
+        Dimension size = text.getSize();
+        int x = near == null ? sx(l.left) : sx((near.left + near.right) / 2.0) - size.width / 2;
+        Rectangle at = new Rectangle(within(x, sx(l.left), sx(l.right) - size.width),
+                Math.max(0, sy((l.top + l.bottom) / 2.0) - size.height / 2), size.width, size.height);
+        // parts are drawn differently here: a text that would end up on top of one moves above it
+        for (Component part : simulation.getAllComponents()) {
+            Rectangle covered = new Rectangle(part.getLocation(), part.getSize());
+            if (part != text && at.intersects(covered)) at.y = Math.max(0, covered.y - at.height);
+        }
+        text.setLocation(at.getLocation());
+    }
+
+    /** value limited to min..max, or the middle of the two if the text is larger than its box */
+    private static int within(int value, int min, int max) {
+        return Math.max(0, min > max ? (min + max) / 2 : Math.max(min, Math.min(max, value)));
     }
 
     private AbstractGate gate(String type, boolean inverted, int inputCount) throws Exception {
@@ -410,7 +436,7 @@ public class Convert {
             }
         }
         for (List<Point> points : circuit.links) link(points);
-        for (Label label : circuit.labels) text(label.text, sx(label.x), sy(label.y));
+        for (Label label : circuit.labels) label(label);
         int missing = circuit.objects - circuit.nodes.size() - circuit.links.size() - circuit.labels.size();
         if (missing > 0) warnings.add(missing + " Objekt(e) konnten nicht gelesen werden und fehlen im Ergebnis.");
         Dimension size = simulation.properties.size;
