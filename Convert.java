@@ -56,7 +56,7 @@ public class Convert {
     }
 
     static class Circuit {
-        int width, height;
+        int width, height, objects;
         final List<Node> nodes = new ArrayList<>();
         final List<List<Point>> links = new ArrayList<>();
         final List<Label> labels = new ArrayList<>();
@@ -90,6 +90,7 @@ public class Convert {
         Circuit c = new Circuit();
         c.width = i32(0);
         c.height = i32(4);
+        c.objects = u16(8); // parts, links and texts according to the file
 
         List<Integer> nodeStarts = new ArrayList<>();
         for (int at : find("(?=.{16}[\\x0e\\x4e]\\x00\\x00\\x00\\x01\\x00.\\x00)", 0, data.length))
@@ -410,6 +411,8 @@ public class Convert {
         }
         for (List<Point> points : circuit.links) link(points);
         for (Label label : circuit.labels) text(label.text, sx(label.x), sy(label.y));
+        int missing = circuit.objects - circuit.nodes.size() - circuit.links.size() - circuit.labels.size();
+        if (missing > 0) warnings.add(missing + " Objekt(e) konnten nicht gelesen werden und fehlen im Ergebnis.");
         Dimension size = simulation.properties.size;
         int width = Math.max(size.width, sx(circuit.width) + MARGIN);
         int height = Math.max(size.height, sy(-circuit.height) + MARGIN);
@@ -452,6 +455,8 @@ public class Convert {
             FileDialog dialog = new FileDialog((java.awt.Frame) null, "DigitalSimulator-Datei wählen (.dsim)");
             dialog.setMultipleMode(true);
             dialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".dsim"));
+            // Windows ignores the filename filter, but takes a wildcard as file name
+            if (System.getProperty("os.name").startsWith("Windows")) dialog.setFile("*.dsim");
             dialog.setVisible(true);
             for (File file : dialog.getFiles()) files.add(file.toPath());
         }

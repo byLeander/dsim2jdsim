@@ -2,3 +2,5 @@
 *.dsim
 *.jdsim
 .DS_Store
+build/
+manifest.txt
