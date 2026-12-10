@@ -11,19 +11,18 @@ Wandelt Schaltungen aus dem Windows-Programm DigitalSimulator (`.dsim`) in Schal
 
 ## Linux: ein Befehl
 
-Installiert Java und die GitHub-CLI, holt den Converter und die JDS-Datei und startet die Dateiauswahl.
-Weil das Repository privat ist, fragt `gh` beim ersten Mal nach der Anmeldung.
+Installiert Java und Git, holt den Converter und die JDS-Datei und startet die Dateiauswahl.
 
 Ubuntu:
 
 ```bash
-sudo apt update && sudo apt install -y default-jdk gh curl && { gh auth status || gh auth login; } && gh repo clone byLeander/dsim2jdsim && cd dsim2jdsim && curl -LO https://github.com/kristian/JDigitalSimulator/releases/download/2.5.2/jds-2.5.2.jar && ./dsim2jdsim.command
+sudo apt update && sudo apt install -y default-jdk git curl && git clone https://github.com/byLeander/dsim2jdsim.git && cd dsim2jdsim && curl -LO https://github.com/kristian/JDigitalSimulator/releases/download/2.5.2/jds-2.5.2.jar && ./dsim2jdsim.command
 ```
 
 Arch Linux (`-Syu` aktualisiert dabei auch das System):
 
 ```bash
-sudo pacman -Syu --needed jdk-openjdk github-cli curl && { gh auth status || gh auth login; } && gh repo clone byLeander/dsim2jdsim && cd dsim2jdsim && curl -LO https://github.com/kristian/JDigitalSimulator/releases/download/2.5.2/jds-2.5.2.jar && ./dsim2jdsim.command
+sudo pacman -Syu --needed jdk-openjdk git curl && git clone https://github.com/byLeander/dsim2jdsim.git && cd dsim2jdsim && curl -LO https://github.com/kristian/JDigitalSimulator/releases/download/2.5.2/jds-2.5.2.jar && ./dsim2jdsim.command
 ```
 
 Später reicht `./dsim2jdsim.command` im Ordner `dsim2jdsim`.
